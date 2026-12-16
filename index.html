@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="น้ำขึ้นลง ระนอง">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0369a1">
+<title>น้ำขึ้น-น้ำลง ปากน้ำระนอง ธ.ค. 69</title>
+<style>
+  :root {
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --primary-light: #e0f2fe;
+    --secondary: #f97316;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --high: #dc2626;
+    --low: #059669;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Tahoma", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .app-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 820px;
+    margin: 0 auto;
+    padding-bottom: calc(16px + var(--safe-bottom));
+  }
+  .app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+    color: #fff;
+    padding: calc(12px + var(--safe-top)) 16px 12px 16px;
+    box-shadow: 0 2px 10px rgba(3, 105, 161, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .app-title-wrap h1 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .app-title-wrap .sub {
+    font-size: 0.78rem;
+    opacity: 0.92;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .icon-btn:active {
+    background: rgba(255,255,255,0.3);
+  }
+  .content {
+    padding: 10px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .chart-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .day-selector-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-circle {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--primary-dark);
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .nav-circle:active {
+    background: var(--primary-light);
+  }
+  select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.98rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .extra-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .field-box label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field-box select, .field-box input {
+    height: 38px;
+    font-size: 0.9rem;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    width: 100%;
+    font-family: inherit;
+  }
+  .moon-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .stat-box {
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .stat-box.high {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+  .stat-box.low {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+  .stat-box .title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .stat-box .val {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .stat-box.high .val { color: var(--high); }
+  .stat-box.low .val { color: var(--low); }
+
+  /* Chart styling */
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .chart-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .chart-unit {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: manipulation;
+  }
+  .tooltip-bar {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 11px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 10px;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Install Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .modal-sheet h2 {
+    font-size: 1.05rem;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+  .modal-sheet p, .modal-sheet li {
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .modal-sheet ul {
+    padding-left: 18px;
+    margin-bottom: 12px;
+  }
+  .close-modal {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-bar">
+    <div class="app-title-wrap">
+      <h1>น้ำขึ้น-น้ำลง ปากน้ำระนอง</h1>
+      <div class="sub">ธันวาคม พ.ศ. 2569 • กรมอุทกศาสตร์</div>
+    </div>
+    <button class="icon-btn" id="installHelpBtn" type="button">+ เพิ่มลงหน้าจอ</button>
+  </header>
+
+  <main class="content">
+    <section class="card">
+      <div class="day-selector-row">
+        <button class="nav-circle" id="prevBtn" type="button" aria-label="วันก่อนหน้า">◀</button>
+        <select id="daySelect" aria-label="เลือกวันที่"></select>
+        <button class="nav-circle" id="nextBtn" type="button" aria-label="วันถัดไป">▶</button>
+      </div>
+
+      <div class="extra-controls">
+        <div class="field-box">
+          <label for="compareSelect">เปรียบเทียบกับวันที่</label>
+          <select id="compareSelect">
+            <option value="0">ไม่เปรียบเทียบ</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="refInput">เส้นระดับอ้างอิง (ม.)</label>
+          <input id="refInput" type="number" step="0.1" min="0" max="5" placeholder="เช่น 2.5">
+        </div>
+      </div>
+
+      <div id="moonContainer"></div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-header">
+        <div class="chart-title" id="chartTitle">กราฟระดับน้ำรายชั่วโมง</div>
+        <div class="chart-unit">หน่วย: เมตร (LLW)</div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="tideChart" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div>
+        <div class="tooltip-bar" id="tooltipBar">แตะที่จุดบนกราฟเพื่อดูระดับน้ำรายชั่วโมง</div>
+        <div class="legend">
+          <span><i class="dot" style="background:#0284c7;"></i> วันที่เลือก</span>
+          <span id="compareLegend" style="display:none;"><i class="dot" style="background:#f97316;"></i> วันเปรียบเทียบ</span>
+          <span><i class="dot" style="background:#dc2626;"></i> น้ำขึ้นสูงสุด</span>
+          <span><i class="dot" style="background:#059669;"></i> น้ำลงต่ำสุด</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal: Add to Home Screen Instructions -->
+<div class="modal-backdrop" id="installModal">
+  <div class="modal-sheet">
+    <h2>วิธีเพิ่มเป็นแอปเต็มหน้าจอบนมือถือ (PWA)</h2>
+    <p>สามารถเพิ่มหน้านี้ไว้ที่หน้าจอโฮมเพื่อเปิดใช้งานแบบเต็มจอและทำงานออฟไลน์ได้ทันที:</p>
+    <ul>
+      <li><strong>Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน (⋮) &gt; เลือก <strong>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</strong></li>
+      <li><strong>iPhone / iPad (Safari):</strong> กดปุ่มแชร์ด้านล่าง (□↑) &gt; เลื่อนลงเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+    </ul>
+    <p style="font-size:0.8rem; color:#64748b;">*หมายเหตุ: แนะนำให้เปิดลิงก์นี้ผ่านเบราว์เซอร์ Chrome หรือ Safari ก่อนกดเพิ่มลงหน้าจอโฮม</p>
+    <button class="close-modal" id="closeModalBtn" type="button">เข้าใจแล้ว</button>
+  </div>
+</div>
+
+<script>
+const tideData = {"1": [2.8, 3.2, 3.6, 3.8, 3.7, 3.4, 2.9, 2.3, 1.8, 1.6, 1.6, 1.9, 2.2, 2.6, 3.1, 3.4, 3.5, 3.4, 3.1, 2.7, 2.3, 2.1, 2.0, 2.2], "2": [2.4, 2.7, 3.1, 3.4, 3.6, 3.6, 3.3, 2.9, 2.4, 2.0, 1.7, 1.7, 1.9, 2.2, 2.6, 3.0, 3.4, 3.5, 3.5, 3.3, 2.9, 2.5, 2.2, 2.1], "3": [2.1, 2.3, 2.6, 2.9, 3.2, 3.5, 3.5, 3.3, 2.9, 2.5, 2.0, 1.8, 1.7, 1.9, 2.1, 2.5, 3.0, 3.4, 3.7, 3.7, 3.4, 3.0, 2.6, 2.2], "4": [2.0, 1.9, 2.1, 2.4, 2.8, 3.2, 3.5, 3.6, 3.4, 3.0, 2.5, 2.0, 1.7, 1.6, 1.8, 2.1, 2.6, 3.1, 3.6, 3.8, 3.8, 3.6, 3.1, 2.6], "5": [2.1, 1.8, 1.7, 1.9, 2.3, 2.7, 3.2, 3.5, 3.6, 3.5, 3.1, 2.5, 2.0, 1.6, 1.5, 1.7, 2.1, 2.7, 3.3, 3.8, 4.0, 4.0, 3.7, 3.1], "6": [2.5, 1.9, 1.5, 1.5, 1.8, 2.2, 2.8, 3.3, 3.7, 3.7, 3.5, 3.0, 2.4, 1.8, 1.5, 1.4, 1.7, 2.2, 2.9, 3.5, 4.0, 4.2, 4.1, 3.6], "7": [3.0, 2.2, 1.6, 1.3, 1.3, 1.7, 2.3, 3.0, 3.5, 3.8, 3.8, 3.5, 2.9, 2.2, 1.6, 1.3, 1.3, 1.8, 2.4, 3.1, 3.8, 4.2, 4.3, 4.0], "8": [3.5, 2.7, 1.9, 1.3, 1.1, 1.3, 1.9, 2.5, 3.2, 3.7, 3.9, 3.8, 3.3, 2.6, 1.9, 1.4, 1.2, 1.4, 2.0, 2.7, 3.4, 4.0, 4.3, 4.3], "9": [3.9, 3.2, 2.4, 1.6, 1.1, 1.1, 1.5, 2.1, 2.8, 3.5, 3.9, 3.9, 3.6, 3.0, 2.3, 1.6, 1.2, 1.2, 1.6, 2.2, 3.0, 3.7, 4.2, 4.4], "10": [4.2, 3.6, 2.8, 2.0, 1.3, 1.0, 1.2, 1.7, 2.4, 3.1, 3.7, 3.9, 3.9, 3.4, 2.7, 1.9, 1.4, 1.2, 1.3, 1.9, 2.6, 3.3, 3.9, 4.3], "11": [4.3, 3.9, 3.3, 2.4, 1.6, 1.1, 1.1, 1.5, 2.1, 2.7, 3.4, 3.8, 3.9, 3.6, 3.1, 2.3, 1.6, 1.3, 1.2, 1.6, 2.2, 2.9, 3.6, 4.1], "12": [4.3, 4.1, 3.6, 2.8, 2.0, 1.4, 1.1, 1.3, 1.8, 2.4, 3.1, 3.6, 3.8, 3.7, 3.3, 2.7, 2.0, 1.5, 1.3, 1.5, 2.0, 2.6, 3.2, 3.8], "13": [4.1, 4.1, 3.8, 3.2, 2.4, 1.7, 1.2, 1.2, 1.6, 2.1, 2.7, 3.3, 3.7, 3.8, 3.5, 3.0, 2.3, 1.7, 1.4, 1.4, 1.8, 2.3, 2.9, 3.5], "14": [3.9, 4.1, 3.9, 3.4, 2.8, 2.0, 1.5, 1.3, 1.4, 1.9, 2.4, 3.0, 3.4, 3.7, 3.6, 3.3, 2.7, 2.1, 1.7, 1.5, 1.7, 2.1, 2.6, 3.2], "15": [3.6, 3.9, 3.9, 3.6, 3.1, 2.4, 1.8, 1.4, 1.4, 1.6, 2.1, 2.6, 3.1, 3.5, 3.6, 3.5, 3.0, 2.5, 2.0, 1.7, 1.7, 1.9, 2.3, 2.8], "16": [3.3, 3.6, 3.8, 3.7, 3.3, 2.8, 2.2, 1.7, 1.5, 1.5, 1.9, 2.3, 2.8, 3.2, 3.5, 3.5, 3.3, 2.9, 2.4, 2.0, 1.8, 1.9, 2.1, 2.5], "17": [2.9, 3.3, 3.5, 3.6, 3.5, 3.1, 2.6, 2.1, 1.7, 1.6, 1.7, 2.0, 2.4, 2.8, 3.2, 3.4, 3.5, 3.3, 2.9, 2.5, 2.2, 2.0, 2.0, 2.2], "18": [2.5, 2.8, 3.1, 3.4, 3.5, 3.3, 3.0, 2.6, 2.1, 1.8, 1.7, 1.7, 2.0, 2.3, 2.8, 3.1, 3.4, 3.5, 3.4, 3.1, 2.7, 2.3, 2.1, 2.0], "19": [2.1, 2.3, 2.6, 3.0, 3.2, 3.4, 3.3, 3.0, 2.7, 2.2, 1.9, 1.7, 1.7, 1.9, 2.2, 2.7, 3.1, 3.5, 3.6, 3.6, 3.3, 2.9, 2.5, 2.1], "20": [1.9, 1.9, 2.0, 2.4, 2.7, 3.1, 3.4, 3.4, 3.2, 2.9, 2.4, 2.0, 1.7, 1.6, 1.7, 2.1, 2.6, 3.1, 3.6, 3.8, 3.8, 3.6, 3.1, 2.6], "21": [2.1, 1.7, 1.6, 1.7, 2.1, 2.6, 3.1, 3.5, 3.6, 3.4, 3.1, 2.5, 2.0, 1.5, 1.3, 1.5, 1.9, 2.5, 3.2, 3.7, 4.1, 4.1, 3.8, 3.3], "22": [2.6, 1.9, 1.4, 1.2, 1.4, 1.9, 2.5, 3.2, 3.6, 3.8, 3.6, 3.2, 2.6, 1.9, 1.4, 1.1, 1.3, 1.8, 2.5, 3.3, 4.0, 4.3, 4.3, 4.0], "23": [3.4, 2.5, 1.7, 1.1, 0.9, 1.2, 1.8, 2.5, 3.3, 3.8, 4.0, 3.8, 3.3, 2.5, 1.8, 1.2, 0.9, 1.2, 1.8, 2.6, 3.5, 4.2, 4.5, 4.5], "24": [4.0, 3.3, 2.4, 1.5, 0.8, 0.7, 1.1, 1.8, 2.7, 3.5, 4.0, 4.1, 3.8, 3.2, 2.4, 1.6, 1.0, 0.8, 1.2, 1.9, 2.8, 3.7, 4.4, 4.6], "25": [4.5, 4.0, 3.2, 2.2, 1.2, 0.6, 0.6, 1.1, 1.9, 2.9, 3.7, 4.1, 4.2, 3.8, 3.1, 2.3, 1.5, 0.9, 0.8, 1.3, 2.0, 3.0, 3.9, 4.5], "26": [4.7, 4.5, 3.9, 2.9, 1.9, 1.0, 0.5, 0.7, 1.3, 2.1, 3.1, 3.8, 4.2, 4.1, 3.7, 2.9, 2.1, 1.3, 0.9, 0.9, 1.5, 2.3, 3.2, 4.0], "27": [4.5, 4.6, 4.3, 3.6, 2.6, 1.6, 0.8, 0.6, 0.9, 1.5, 2.4, 3.3, 3.9, 4.2, 4.0, 3.5, 2.7, 1.9, 1.3, 0.9, 1.2, 1.8, 2.5, 3.4], "28": [4.1, 4.5, 4.4, 4.0, 3.2, 2.3, 1.4, 0.8, 0.7, 1.2, 1.8, 2.6, 3.4, 3.9, 4.1, 3.8, 3.3, 2.5, 1.8, 1.3, 1.1, 1.5, 2.1, 2.8], "29": [3.5, 4.1, 4.3, 4.1, 3.6, 2.8, 2.0, 1.3, 0.9, 1.0, 1.5, 2.1, 2.9, 3.5, 3.9, 3.9, 3.6, 3.0, 2.3, 1.7, 1.4, 1.4, 1.8, 2.3], "30": [2.9, 3.5, 3.9, 4.0, 3.8, 3.2, 2.5, 1.8, 1.3, 1.2, 1.4, 1.9, 2.4, 3.0, 3.5, 3.8, 3.7, 3.4, 2.9, 2.3, 1.8, 1.6, 1.7, 2.1], "31": [2.5, 3.0, 3.4, 3.7, 3.7, 3.4, 2.9, 2.3, 1.7, 1.4, 1.5, 1.7, 2.1, 2.6, 3.1, 3.5, 3.6, 3.6, 3.3, 2.8, 2.3, 1.9, 1.8, 2.0]};
+const moonPhases = {"1": "☽ ข้างแรม (แรม 7 ค่ำ)", "9": "● เดือนดับ (แรม 15 ค่ำ)", "17": "◑ ข้างขึ้น (ขึ้น 8 ค่ำ)", "24": "○ เพ็ญ (ขึ้น 15 ค่ำ)", "31": "☾ ข้างแรม (แรม 7 ค่ำ)"};
+const dayNames = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+function getThaiDayName(day) {
+  const idx = (2 + (day - 1)) % 7;
+  return dayNames[idx];
+}
+
+const daySelect = document.getElementById("daySelect");
+const compareSelect = document.getElementById("compareSelect");
+const refInput = document.getElementById("refInput");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+for (let d = 1; d <= 31; d++) {
+  const label = `วันที่ ${d} ธ.ค. 69 (วัน${getThaiDayName(d)})`;
+  const opt1 = document.createElement("option");
+  opt1.value = d;
+  opt1.textContent = label;
+  daySelect.appendChild(opt1);
+
+  const opt2 = document.createElement("option");
+  opt2.value = d;
+  opt2.textContent = label;
+  compareSelect.appendChild(opt2);
+}
+
+let currentDay = 16;
+let selectedHour = null;
+daySelect.value = currentDay;
+
+function findExtrema(arr) {
+  let maxVal = Math.max(...arr);
+  let minVal = Math.min(...arr);
+  let maxHours = [];
+  let minHours = [];
+  arr.forEach((v, i) => {
+    if (v === maxVal) maxHours.push(String(i).padStart(2, '0') + ':00');
+    if (v === minVal) minHours.push(String(i).padStart(2, '0') + ':00');
+  });
+  return { maxVal, minVal, maxHours, minHours };
+}
+
+function render() {
+  const d = parseInt(daySelect.value, 10);
+  currentDay = d;
+  const cmp = parseInt(compareSelect.value, 10);
+  const refVal = parseFloat(refInput.value);
+  const values = tideData[d];
+  const cmpValues = cmp > 0 ? tideData[cmp] : null;
+
+  const moonContainer = document.getElementById("moonContainer");
+  moonContainer.innerHTML = moonPhases[d] ? `<div class="moon-badge">${moonPhases[d]}</div>` : "";
+
+  const ext = findExtrema(values);
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-box high">
+      <div class="title">▲ น้ำขึ้นสูงสุด</div>
+      <div class="val">${ext.maxVal.toFixed(1)} ม. (${ext.maxHours.join(', ')})</div>
+    </div>
+    <div class="stat-box low">
+      <div class="title">▼ น้ำลงต่ำสุด</div>
+      <div class="val">${ext.minVal.toFixed(1)} ม. (${ext.minHours.join(', ')})</div>
+    </div>
+  `;
+
+  document.getElementById("compareLegend").style.display = cmpValues ? "inline-flex" : "none";
+  document.getElementById("chartTitle").textContent = `กราฟระดับน้ำ วันที่ ${d} ธ.ค. 69`;
+
+  const svg = document.getElementById("tideChart");
+  const W = 720, H = 420;
+  const padL = 58, padR = 26, padT = 38, padB = 48;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const yMin = 0, yMax = 5.0;
+
+  const getX = (h) => padL + (h / 23) * plotW;
+  const getY = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+  let svgHTML = "";
+
+  // Y-axis grid & BIG labels
+  for (let yv = 0; yv <= 5; yv += 1) {
+    const y = getY(yv);
+    svgHTML += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+    svgHTML += `<text x="${padL - 10}" y="${y + 6}" text-anchor="end" font-size="19" font-weight="700" fill="#334155">${yv.toFixed(1)}</text>`;
+  }
+
+  // X-axis grid & BIG time labels
+  for (let h = 0; h <= 23; h += 3) {
+    const x = getX(h);
+    svgHTML += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#e2e8f0" stroke-width="1.2"/>`;
+    svgHTML += `<text x="${x}" y="${H - 14}" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">${String(h).padStart(2, '0')}:00</text>`;
+  }
+
+  // Reference line
+  if (!isNaN(refVal) && refVal >= 0 && refVal <= 5) {
+    const ry = getY(refVal);
+    svgHTML += `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7,5"/>`;
+    svgHTML += `<text x="${W - padR - 4}" y="${ry - 8}" text-anchor="end" font-size="16" font-weight="800" fill="#6d28d9">อ้างอิง ${refVal.toFixed(1)} ม.</text>`;
+  }
+
+  // Area fill
+  let areaPoints = `${getX(0)},${getY(0)} `;
+  values.forEach((v, h) => { areaPoints += `${getX(h)},${getY(v)} `; });
+  areaPoints += `${getX(23)},${getY(0)}`;
+  svgHTML += `<defs>
+    <linearGradient id="tideGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>`;
+  svgHTML += `<polygon points="${areaPoints}" fill="url(#tideGrad)"/>`;
+
+  // Compare line
+  if (cmpValues) {
+    let cmpPts = cmpValues.map((v, h) => `${getX(h)},${getY(v)}`).join(" ");
+    svgHTML += `<polyline fill="none" stroke="#f97316" stroke-width="3.2" stroke-dasharray="6,4" points="${cmpPts}"/>`;
+  }
+
+  // Primary curve
+  let pts = values.map((v, h) => `${getX(h)},${getY(v)}`).join(" ");
+  svgHTML += `<polyline fill="none" stroke="#0284c7" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+
+  // Selected hour guide
+  if (selectedHour !== null) {
+    const sx = getX(selectedHour);
+    svgHTML += `<line x1="${sx}" y1="${padT}" x2="${sx}" y2="${H - padB}" stroke="#0369a1" stroke-width="2" stroke-dasharray="4,4"/>`;
+  }
+
+  // Data points & LARGE numbers on the graph
+  values.forEach((v, h) => {
+    const cx = getX(h);
+    const cy = getY(v);
+    const isMax = v === ext.maxVal;
+    const isMin = v === ext.minVal;
+    const isSel = selectedHour === h;
+
+    let fill = "#0284c7";
+    let r = 5.5;
+    if (isMax) { fill = "#dc2626"; r = 8; }
+    else if (isMin) { fill = "#059669"; r = 8; }
+    if (isSel) { r = 9.5; }
+
+    svgHTML += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2" style="cursor:pointer" onclick="selectHour(${h})"/>`;
+
+    if (isMax) {
+      svgHTML += `<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626" stroke="#ffffff" stroke-width="4.5" paint-order="stroke">${v.toFixed(1)}</text>`;
+    } else if (isMin) {
+      svgHTML += `<text x="${cx}" y="${cy + 27}" text-anchor="middle" font-size="22" font-weight="900" fill="#059669" stroke="#ffffff" stroke-width="4.5" paint-order="stroke">${v.toFixed(1)}</text>`;
+    } else if (isSel) {
+      svgHTML += `<text x="${cx}" y="${cy - 15}" text-anchor="middle" font-size="22" font-weight="900" fill="#0369a1" stroke="#ffffff" stroke-width="4.5" paint-order="stroke">${v.toFixed(1)}</text>`;
+    } else if (h % 3 === 0) {
+      const offsetY = (h > 0 && values[h] < values[h - 1]) ? -13 : 23;
+      svgHTML += `<text x="${cx}" y="${cy + offsetY}" text-anchor="middle" font-size="17" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">${v.toFixed(1)}</text>`;
+    }
+  });
+
+  svg.innerHTML = svgHTML;
+  updateTooltip();
+}
+
+function selectHour(h) {
+  selectedHour = h;
+  render();
+}
+
+function updateTooltip() {
+  const bar = document.getElementById("tooltipBar");
+  if (selectedHour === null) {
+    bar.textContent = "แตะที่จุดบนกราฟเพื่อดูค่าระดับน้ำแต่ละชั่วโมง";
+    return;
+  }
+  const d = parseInt(daySelect.value, 10);
+  const cmp = parseInt(compareSelect.value, 10);
+  const val = tideData[d][selectedHour];
+  let msg = `วันที่ ${d} ธ.ค. เวลา ${String(selectedHour).padStart(2, '0')}:00 น. → ระดับน้ำ ${val.toFixed(1)} ม.`;
+  if (cmp > 0) {
+    const cVal = tideData[cmp][selectedHour];
+    msg += ` | เทียบวันที่ ${cmp} ธ.ค.: ${cVal.toFixed(1)} ม.`;
+  }
+  bar.textContent = msg;
+}
+
+daySelect.addEventListener("change", () => { selectedHour = null; render(); });
+compareSelect.addEventListener("change", render);
+refInput.addEventListener("input", render);
+
+prevBtn.addEventListener("click", () => {
+  let d = parseInt(daySelect.value, 10);
+  if (d > 1) { daySelect.value = d - 1; selectedHour = null; render(); }
+});
+nextBtn.addEventListener("click", () => {
+  let d = parseInt(daySelect.value, 10);
+  if (d < 31) { daySelect.value = d + 1; selectedHour = null; render(); }
+});
+
+// Modal controls
+const installModal = document.getElementById("installModal");
+document.getElementById("installHelpBtn").addEventListener("click", () => installModal.classList.add("open"));
+document.getElementById("closeModalBtn").addEventListener("click", () => installModal.classList.remove("open"));
+installModal.addEventListener("click", (e) => { if (e.target === installModal) installModal.classList.remove("open"); });
+
+// Dynamic PWA Web App Manifest via Blob URL
+const manifest = {
+  name: "น้ำขึ้น-น้ำลง ปากน้ำระนอง ธ.ค. 69",
+  short_name: "น้ำขึ้นลง ระนอง",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#f1f5f9",
+  theme_color: "#0369a1"
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type: "application/json"});
+const manifestLink = document.createElement("link");
+manifestLink.rel = "manifest";
+manifestLink.href = URL.createObjectURL(manifestBlob);
+document.head.appendChild(manifestLink);
+
+render();
+</script>
+</body>
+</html>
